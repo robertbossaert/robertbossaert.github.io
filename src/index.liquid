@@ -5,7 +5,9 @@ description: "Passionate software engineer and code tinkerer."
 ---
 <main class="container flex flex-col justify-center items-center min-h-screen mx-auto px-4">
     <header>
-        <img src="assets/img/photo.png" class="border-2 h-30 mb-12 rounded-full w-30 grayscale hover:grayscale-0" alt="Photo of Robert Bossaert">
+        <div class="party-photo relative h-30 mb-12 w-30">
+            <img src="assets/img/photo.png" class="border-2 h-full w-full rounded-full grayscale transition duration-300 hover:grayscale-0" alt="Photo of Robert Bossaert">
+        </div>
     </header>
     <section class="flex flex-col space-y-12">
         <div>
@@ -29,3 +31,43 @@ description: "Passionate software engineer and code tinkerer."
         </div>
     </section>
 </main>
+<script>
+    (() => {
+        const photo = document.querySelector('.party-photo');
+        if (!photo || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const colors = ['#2dd4bf', '#a855f7', '#3b82f6', '#facc15', '#f472b6', '#f8fafc'];
+        let partying = false;
+
+        const party = () => {
+            if (partying) return;
+            partying = true;
+            setTimeout(() => (partying = false), 900);
+
+            photo.classList.remove('is-shaking');
+            void photo.offsetWidth; // restart the shake animation
+            photo.classList.add('is-shaking');
+
+            for (let i = 0; i < 36; i++) {
+                const piece = document.createElement('span');
+                const angle = Math.random() * Math.PI * 2;
+                const distance = 70 + Math.random() * 90;
+                piece.className = 'confetti';
+                piece.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
+                piece.style.setProperty('--y', `${Math.sin(angle) * distance}px`);
+                piece.style.setProperty('--r', `${Math.random() * 720 - 360}deg`);
+                piece.style.background = colors[i % colors.length];
+                piece.style.animationDelay = `${Math.random() * 80}ms`;
+                if (Math.random() > 0.6) piece.style.borderRadius = '50%';
+                piece.addEventListener('animationend', () => piece.remove());
+                photo.appendChild(piece);
+            }
+        };
+
+        photo.addEventListener('mouseenter', party);
+        photo.addEventListener('click', party);
+        photo.addEventListener('animationend', (e) => {
+            if (e.animationName === 'party-shake') photo.classList.remove('is-shaking');
+        });
+    })();
+</script>
